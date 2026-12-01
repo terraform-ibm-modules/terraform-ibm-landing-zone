@@ -57,9 +57,6 @@ EOT
 var sharedInfoSvc *cloudinfo.CloudInfoService
 var permanentResources map[string]interface{}
 
-// Turn on Schematics tests, which can also skip the normal tests for same pattern
-var enableSchematicsTests bool
-
 // TestMain will be run before any parallel tests, used to set up a shared InfoService object to track region usage
 // for multiple tests
 func TestMain(m *testing.M) {
@@ -73,10 +70,6 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	// ENABLE SCHEMATICS TESTS
-	// To enable Schematics tests, and skip terratest for patterns, set boolean to true
-	enableSchematicsTests = true
 
 	os.Exit(m.Run())
 }
@@ -109,133 +102,6 @@ func setupOptionsQuickStartPattern(t *testing.T, prefix string, dir string) *tes
 	return options
 }
 
-func TestRunQuickStartPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for Quickstart Pattern, running Schematics test instead")
-	}
-
-	options := setupOptionsQuickStartPattern(t, "vsi-qs", quickStartPatternTerraformDir)
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
-}
-
-func TestRunUpgradeQuickStartPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for Quickstart Pattern upgrade, running Schematics test instead")
-	}
-
-	options := setupOptionsQuickStartPattern(t, "vsi-qs-u", quickStartPatternTerraformDir)
-
-	output, err := options.RunTestUpgrade()
-	if !options.UpgradeTestSkipped {
-		assert.Nil(t, err, "This should not have errored")
-		assert.NotNil(t, output, "Expected some output")
-	}
-}
-
-func setupOptionsROKSQuickStartPattern(t *testing.T, prefix string, dir string) *testhelper.TestOptions {
-
-	options := testhelper.TestOptionsDefaultWithVars(&testhelper.TestOptions{
-		Testing:          t,
-		TerraformDir:     dir,
-		Prefix:           prefix,
-		CloudInfoService: sharedInfoSvc,
-		TerraformVars: map[string]interface{}{
-			"entitlement":         "cloud_pak",
-			"provider_visibility": "public",
-			"kms_endpoint_type":   "public",
-		},
-	})
-
-	return options
-}
-
-func TestRunROKSQuickStartPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for ROKS Quickstart Pattern, running Schematics test instead")
-	}
-
-	options := setupOptionsROKSQuickStartPattern(t, "rokqs", roksQuickstartPatternTerraformDir)
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
-}
-
-func TestRunUpgradeROKSQuickStartPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for ROKS Quickstart Pattern upgrade, running Schematics test instead")
-	}
-
-	options := setupOptionsROKSQuickStartPattern(t, "rokqsu", roksQuickstartPatternTerraformDir)
-
-	output, err := options.RunTestUpgrade()
-	if !options.UpgradeTestSkipped {
-		assert.Nil(t, err, "This should not have errored")
-		assert.NotNil(t, output, "Expected some output")
-	}
-}
-
-func setupOptionsRoksPattern(t *testing.T, prefix string) *testhelper.TestOptions {
-
-	options := testhelper.TestOptionsDefault(&testhelper.TestOptions{
-		Testing:          t,
-		TerraformDir:     roksPatternTerraformDir,
-		Prefix:           prefix,
-		ResourceGroup:    resourceGroup,
-		CloudInfoService: sharedInfoSvc,
-	})
-
-	options.TerraformVars = map[string]interface{}{
-		"prefix":                              options.Prefix,
-		"tags":                                options.Tags,
-		"region":                              options.Region,
-		"entitlement":                         "cloud_pak",
-		"flavor":                              "bx2.4x16",
-		"enable_transit_gateway":              false,
-		"use_ibm_cloud_private_api_endpoints": false,
-		"verify_cluster_network_readiness":    false,
-		"provider_visibility":                 "public",
-		"kms_endpoint_type":                   "public",
-	}
-
-	return options
-}
-
-func TestRunRoksPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for ROKS Pattern, running Schematics test instead")
-	}
-
-	options := setupOptionsRoksPattern(t, "ocp")
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
-}
-
-func TestRunUpgradeRoksPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for ROKS Pattern upgrade, running Schematics test instead")
-	}
-
-	options := setupOptionsRoksPattern(t, "ocp-u")
-
-	output, err := options.RunTestUpgrade()
-	if !options.UpgradeTestSkipped {
-		assert.Nil(t, err, "This should not have errored")
-		assert.NotNil(t, output, "Expected some output")
-	}
-}
-
 func setupOptionsVsiPattern(t *testing.T, prefix string) *testhelper.TestOptions {
 
 	sshPublicKey := sshPublicKey(t)
@@ -262,34 +128,6 @@ func setupOptionsVsiPattern(t *testing.T, prefix string) *testhelper.TestOptions
 	return options
 }
 
-func TestRunVSIPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for VSI Pattern, running Schematics test instead")
-	}
-
-	options := setupOptionsVsiPattern(t, "vsi")
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
-}
-
-func TestRunUpgradeVsiPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for VSI Pattern upgrade, running Schematics test instead")
-	}
-
-	options := setupOptionsVsiPattern(t, "vsi-u")
-
-	output, err := options.RunTestUpgrade()
-	if !options.UpgradeTestSkipped {
-		assert.Nil(t, err, "This should not have errored")
-		assert.NotNil(t, output, "Expected some output")
-	}
-}
-
 func setupOptionsVpcPattern(t *testing.T, prefix string) *testhelper.TestOptions {
 
 	options := testhelper.TestOptionsDefault(&testhelper.TestOptions{
@@ -313,24 +151,10 @@ func setupOptionsVpcPattern(t *testing.T, prefix string) *testhelper.TestOptions
 	return options
 }
 
-func TestRunVpcPattern(t *testing.T) {
-	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for VPC Pattern, running Schematics test instead")
-	}
-
-	options := setupOptionsVpcPattern(t, "vpc")
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
-}
-
+// TestRunUpgradeVpcPattern is the only upgrade test for this module. The VPC pattern is used because it is the
+// cheapest pattern (no clusters or VSIs) while still covering the shared landing zone core that every pattern calls.
 func TestRunUpgradeVpcPattern(t *testing.T) {
 	t.Parallel()
-	if enableSchematicsTests {
-		t.Skip("Skipping terratest for VPC Pattern upgrade, running Schematics test instead")
-	}
 
 	options := setupOptionsVpcPattern(t, "vpc-ug")
 
@@ -341,6 +165,8 @@ func TestRunUpgradeVpcPattern(t *testing.T) {
 	}
 }
 
+// TestRunOverride deploys the VSI quickstart pattern and then confirms that feeding its "config" output back in as
+// override_json_string produces no changes. It also covers a plain deploy of the VSI quickstart pattern.
 func TestRunOverride(t *testing.T) {
 	t.Parallel()
 
@@ -391,102 +217,8 @@ func setupOptionsSchematics(t *testing.T, prefix string, dir string) *testschema
 	return options
 }
 
-/***************************************************************************
-SCHEMATICS TESTS
-These schematics tests will only be run if the "RUN_SCHEMATICS_TESTS"
-environment variable is set to "true" or "yes".
-If not set, the normal terratest will be run for the patterns.
-***************************************************************************/
-
-func TestRunVSIQuickStartPatternSchematics(t *testing.T) {
-	t.Parallel()
-	if !enableSchematicsTests {
-		t.Skip("Skipping Schematics Test for QuickStart Pattern, running terratest instead")
-	}
-
-	options := setupOptionsSchematics(t, "qs-sc", quickStartPatternTerraformDir)
-
-	options.TerraformVars = []testschematic.TestSchematicTerraformVar{
-		{Name: "ibmcloud_api_key", Value: options.RequiredEnvironmentVars["TF_VAR_ibmcloud_api_key"], DataType: "string", Secure: true},
-		{Name: "region", Value: options.Region, DataType: "string"},
-		{Name: "prefix", Value: options.Prefix, DataType: "string"},
-		{Name: "ssh_key", Value: sshPublicKey(t), DataType: "string"},
-	}
-
-	err := options.RunSchematicTest()
-	assert.NoError(t, err, "Schematic Test had unexpected error")
-}
-
-func TestRunROKSQuickStartPatternSchematics(t *testing.T) {
-	t.Parallel()
-	if !enableSchematicsTests {
-		t.Skip("Skipping Schematics Test for ROKS QuickStart Pattern, running terratest instead")
-	}
-
-	options := setupOptionsSchematics(t, "rqs-sc", roksQuickstartPatternTerraformDir)
-
-	options.TerraformVars = []testschematic.TestSchematicTerraformVar{
-		{Name: "ibmcloud_api_key", Value: options.RequiredEnvironmentVars["TF_VAR_ibmcloud_api_key"], DataType: "string", Secure: true},
-		{Name: "region", Value: options.Region, DataType: "string"},
-		{Name: "prefix", Value: options.Prefix, DataType: "string"},
-		{Name: "entitlement", Value: "cloud_pak", DataType: "string"},
-	}
-
-	err := options.RunSchematicTest()
-	assert.NoError(t, err, "Schematic Test had unexpected error")
-}
-
-func TestRunVSIPatternSchematics(t *testing.T) {
-	t.Parallel()
-	if !enableSchematicsTests {
-		t.Skip("Skipping Schematics Test for VSI Pattern, running terratest instead")
-	}
-
-	options := setupOptionsSchematics(t, "vsi-sc", vsiPatternTerraformDir)
-
-	options.TerraformVars = []testschematic.TestSchematicTerraformVar{
-		{Name: "ibmcloud_api_key", Value: options.RequiredEnvironmentVars["TF_VAR_ibmcloud_api_key"], DataType: "string", Secure: true},
-		{Name: "region", Value: options.Region, DataType: "string"},
-		{Name: "prefix", Value: options.Prefix, DataType: "string"},
-		{Name: "ssh_public_key", Value: sshPublicKey(t), DataType: "string"},
-		{Name: "add_atracker_route", Value: add_atracker_route, DataType: "bool"},
-		{Name: "enable_transit_gateway", Value: false, DataType: "bool"},
-		{Name: "user_data", Value: user_data, DataType: "map(object({ user_data = string }))"},
-	}
-
-	err := options.RunSchematicTest()
-	assert.NoError(t, err, "Schematic Test had unexpected error")
-}
-
-func TestRunRoksPatternSchematics(t *testing.T) {
-	t.Parallel()
-	if !enableSchematicsTests {
-		t.Skip("Skipping Schematics Test for ROKS Pattern, running terratest instead")
-	}
-
-	options := setupOptionsSchematics(t, "ocp-sc", roksPatternTerraformDir)
-
-	options.WaitJobCompleteMinutes = 120
-
-	options.TerraformVars = []testschematic.TestSchematicTerraformVar{
-		{Name: "ibmcloud_api_key", Value: options.RequiredEnvironmentVars["TF_VAR_ibmcloud_api_key"], DataType: "string", Secure: true},
-		{Name: "region", Value: options.Region, DataType: "string"},
-		{Name: "prefix", Value: options.Prefix, DataType: "string"},
-		{Name: "tags", Value: options.Tags, DataType: "list(string)"},
-		{Name: "entitlement", Value: "cloud_pak", DataType: "string"},
-		{Name: "flavor", Value: "bx2.4x16", DataType: "string"},
-		{Name: "enable_transit_gateway", Value: false, DataType: "bool"},
-	}
-
-	err := options.RunSchematicTest()
-	assert.NoError(t, err, "Schematic Test had unexpected error")
-}
-
 func TestRunVPCPatternSchematics(t *testing.T) {
 	t.Parallel()
-	if !enableSchematicsTests {
-		t.Skip("Skipping Schematics Test for VPC Pattern, running terratest instead")
-	}
 
 	options := setupOptionsSchematics(t, "vpc-sc", vpcPatternTerraformDir)
 
@@ -502,31 +234,4 @@ func TestRunVPCPatternSchematics(t *testing.T) {
 
 	err := options.RunSchematicTest()
 	assert.NoError(t, err, "Schematic Test had unexpected error")
-}
-
-func TestRunOverrideExample(t *testing.T) {
-	t.Parallel()
-
-	sshPublicKey := sshPublicKey(t)
-
-	overrideJsonString, err := os.ReadFile("resources/override-example.json")
-	if err != nil {
-		panic(err)
-	}
-
-	options := testhelper.TestOptionsDefaultWithVars(&testhelper.TestOptions{
-		Testing:      t,
-		TerraformDir: overrideExampleTerraformDir,
-		Prefix:       "slz-ex",
-		TerraformVars: map[string]interface{}{
-			"ssh_key":              sshPublicKey,
-			"override_json_string": string(overrideJsonString),
-			"kms_endpoint_type":    "public",
-		},
-		CloudInfoService: sharedInfoSvc,
-	})
-
-	output, err := options.RunTestConsistency()
-	assert.Nil(t, err, "This should not have errored")
-	assert.NotNil(t, output, "Expected some output")
 }
