@@ -8,7 +8,7 @@ terraform {
   required_providers {
     ibm = {
       source  = "IBM-Cloud/ibm"
-      version = "2.8.2"
+      version = "2.10.1"
     }
     # tflint-ignore: terraform_unused_required_providers
     external = {
